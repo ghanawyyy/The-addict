@@ -84,19 +84,39 @@ if (toTop) {
 }
 
 // ---------- language switch (English <-> Arabic) ----------
+// Keeps the visitor's place: the section at the top of the screen stays there after the flip.
+const anchorOf = () => {
+  const top = (document.getElementById('topbar')?.offsetHeight || 0) + 8;
+  const el = [...document.querySelectorAll('main > section, .footer')].find((s) => s.getBoundingClientRect().bottom > top);
+  return el ? { el, off: el.getBoundingClientRect().top } : null;
+};
+const restore = (a) => {
+  if (!a || !a.el.isConnected) return;
+  const d = a.el.getBoundingClientRect().top - a.off;
+  if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: 'instant' });
+};
 let switching = false;
 for (const b of document.querySelectorAll('[data-lang]')) {
   b.addEventListener('click', () => {
     const next = b.dataset.lang;
     if (switching || next === getLang()) return;
     switching = true;
+    const html = document.documentElement;
+    const flip = () => { const a = anchorOf(); setLang(next); restore(a); };
+    const done = () => { html.classList.remove('to-rtl', 'to-ltr'); switching = false; };
+    if (reducedMotion()) { flip(); done(); return; }
+    if (document.startViewTransition) {
+      html.classList.add(next === 'ar' ? 'to-rtl' : 'to-ltr');
+      document.startViewTransition(flip).finished.finally(done);
+      return;
+    }
     document.body.classList.add('is-switching');   // soft fade out
     setTimeout(() => {
-      setLang(next);                                // flips texts + direction, re-renders the menu
+      flip();                                       // flips texts + direction, re-renders the menu
       requestAnimationFrame(() => {
         document.body.classList.remove('is-switching'); // fade back in
-        switching = false;
+        done();
       });
-    }, reducedMotion() ? 0 : 180);
+    }, 200);
   });
 }

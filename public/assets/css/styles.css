@@ -95,37 +95,41 @@ img, svg { display: block; }
    Moving food-pattern background
    --------------------------------------------------------- */
 .bg {
+  /* Sized to the LARGE viewport (address bar hidden), so it never resizes while the
+     phone's address bar slides in and out: no relayout, no gap at the bottom. */
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
   background:
     radial-gradient(120% 80% at 15% 0%, #2f2f2f 0%, rgba(47, 47, 47, 0) 60%),
     linear-gradient(160deg, #2a2a2a 0%, #1f1f1f 55%, #181818 100%);
 }
 .bg__layer {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(100% + 880px);
-  height: calc(100% + 880px);
+  inset: 0;
 }
 .bg__tile {
+  /* the screen plus ONE tile: background.js keeps every offset within one tile,
+     so this always covers the screen. A small layer the phone never drops. */
   position: absolute;
-  inset: 0;
-  translate: 0 0; /* set by background.js (follows scroll and swipes) */
+  left: 0;
+  top: 0;
+  width: calc(100% + 440px);
+  height: calc(100% + 440px);
   background-image: url("/assets/img/pattern.svg");
   background-size: 440px 440px;
   background-repeat: repeat;
   opacity: 0.9;
-  animation: bg-drift 90s linear infinite;
+  transform: translate3d(0, 0, 0); /* moved by background.js (scroll, swipes, slow drift) */
   will-change: transform;
-}
-body.is-intro .bg__tile { animation-play-state: paused; } /* hidden behind the intro: no work */
-@keyframes bg-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-440px, -440px, 0); }
+  backface-visibility: hidden;
 }
 
 /* ---------------------------------------------------------
@@ -1403,10 +1407,24 @@ body.has-sheet .to-top { opacity: 0; pointer-events: none; }
 .lang__opt[aria-pressed="true"] { color: #1b1b1b; }
 .lang__opt:hover:not([aria-pressed="true"]) { color: var(--text); }
 
-/* soft fade while switching language */
-main, .footer, .cartbar { transition: opacity 0.18s ease; }
+/* Smooth language switch.
+   Browsers with view transitions: the old and new page cross-fade with a soft slide
+   toward the new reading direction (set in app.js). Others: a quick fade and settle. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.42s; animation-timing-function: var(--ease); }
+::view-transition-old(root) { animation-name: lang-out; }
+::view-transition-new(root) { animation-name: lang-in; }
+html.to-rtl::view-transition-old(root) { --lang-dx: 18px; }
+html.to-rtl::view-transition-new(root) { --lang-dx: -18px; }
+html.to-ltr::view-transition-old(root) { --lang-dx: -18px; }
+html.to-ltr::view-transition-new(root) { --lang-dx: 18px; }
+@keyframes lang-out { to { opacity: 0; transform: translateX(var(--lang-dx, 0)); filter: blur(3px); } }
+@keyframes lang-in { from { opacity: 0; transform: translateX(var(--lang-dx, 0)); filter: blur(3px); } }
+
+main, .footer, .cartbar, .topbar__nav { transition: opacity 0.22s var(--ease), transform 0.22s var(--ease), filter 0.22s var(--ease); }
 body.is-switching main,
-body.is-switching .footer { opacity: 0; }
+body.is-switching .footer,
+body.is-switching .topbar__nav { opacity: 0; transform: translateY(6px); filter: blur(2px); }
 
 /* Arabic first paint: hide until the Arabic texts are in (max 1.2s, never stuck) */
 html[data-pending] body { opacity: 0; animation: reveal-anyway 0s linear 1.2s forwards; }
