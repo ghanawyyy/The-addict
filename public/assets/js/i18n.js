@@ -9,8 +9,8 @@ const listeners = new Set();
 
 const STRINGS = {
   en: {
-    'meta.title': 'The Addict | Your food addiction starts here!!',
-    'meta.desc': 'The Addict: burgers, sandwiches, combos and loaded fries. Pick your order and send it straight to WhatsApp.',
+    'meta.title': 'The Addict | Burgers & sandwiches in Lebanon, order on WhatsApp',
+    'meta.desc': 'The Addict in Lebanon: beef and chicken burgers, sandwiches, combos and fries. Build your order here and send it straight to The Addict on WhatsApp for delivery.',
     'brand': 'The Addict',
     'lang.label': 'Language',
 
@@ -188,8 +188,8 @@ const STRINGS = {
   },
 
   ar: {
-    'meta.title': 'ذا أديكت | إدمانك على الأكل يبدأ هنا!!',
-    'meta.desc': 'ذا أديكت: برغر، سندويشات، كومبو وبطاطا محمّلة. اختر طلبك وأرسله مباشرة عبر واتساب.',
+    'meta.title': 'ذا أديكت | برغر وسندويشات في لبنان، اطلب عبر واتساب',
+    'meta.desc': 'ذا أديكت في لبنان: برغر لحم ودجاج، سندويشات، كومبو وبطاطا. جهّز طلبك هنا وأرسله مباشرة إلى ذا أديكت عبر واتساب للتوصيل.',
     'brand': 'ذا أديكت',
     'lang.label': 'اللغة',
 
